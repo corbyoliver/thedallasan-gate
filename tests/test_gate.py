@@ -274,4 +274,12 @@ def test_default_session_lifetime_is_seven_days():
     assert g.DEFAULT_MAX_AGE == 7 * 24 * 3600
     from thedallasan_gate.asgi_gate import GateMiddleware
     assert inspect.signature(GateMiddleware.__init__).parameters["max_age"].default == g.DEFAULT_MAX_AGE
-    assert "DEFAULT_MAX_AGE" in inspect.getsource(flask_gate.install_flask_gate)
+    # The Flask side, by behaviour rather than by searching the source
+    # (review 2026-11-29): install the gate and read the lifetime Flask uses
+    # when it loads a session cookie.
+    from datetime import timedelta
+    from flask import Flask
+    app = Flask(__name__)
+    flask_gate.install_flask_gate(app, env={"FLASK_SECRET_KEY": SECRET},
+                                  session_epoch_path=None)
+    assert app.permanent_session_lifetime == timedelta(seconds=g.DEFAULT_MAX_AGE)

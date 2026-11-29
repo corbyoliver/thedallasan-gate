@@ -59,7 +59,7 @@ decline central revocation, or a path to enable it (below). Omitting it is a
 | `exempt_paths` | `{"/api/health", "/favicon.svg"}` | **Replaces** the default, does not extend it. |
 | `exempt_endpoints` | `()` | Flask only — exempt by view name. |
 | `api_prefixes` | `("/api/",)` | Paths under these get a JSON 401 instead of a redirect. |
-| `max_age` | 31 days | ASGI only — caps how long a captured cookie stays replayable. |
+| `max_age` | 7 days (31 before v2.1.0) | ASGI only — caps how long a captured cookie stays replayable. Flask apps get the same limit as `PERMANENT_SESSION_LIFETIME`. |
 | `extra_allow` | `None` | ASGI only — a predicate for an app-specific bypass. |
 | `session_epoch_path` | **none — required** | `None` = decline; a path = opt this app into central revocation (below). No default since v2.0.0 (#5). |
 

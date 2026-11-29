@@ -260,3 +260,18 @@ def test_asgi_adapter_refuses_an_empty_secret():
     from thedallasan_gate.asgi_gate import GateMiddleware
     with pytest.raises(ValueError):
         GateMiddleware(lambda *a: None, secret_key="", session_epoch_path=None)
+
+
+
+def test_default_session_lifetime_is_seven_days():
+    """home-site#13 (2026-11-29): a session is accepted for 7 days after it was
+    last signed, on the ASGI and the Flask side alike. A revert to 31 days, or a
+    second number creeping into one adapter, fails here."""
+    import thedallasan_gate as g
+    from thedallasan_gate import flask_gate
+    import inspect
+
+    assert g.DEFAULT_MAX_AGE == 7 * 24 * 3600
+    from thedallasan_gate.asgi_gate import GateMiddleware
+    assert inspect.signature(GateMiddleware.__init__).parameters["max_age"].default == g.DEFAULT_MAX_AGE
+    assert "DEFAULT_MAX_AGE" in inspect.getsource(flask_gate.install_flask_gate)

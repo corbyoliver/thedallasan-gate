@@ -38,8 +38,16 @@ COOKIE_CONFIG: dict[str, object] = {
 
 # Server-side lifetime for an accepted session, in seconds. Flask signs its
 # cookies with a timestamp, so rejecting older ones caps how long a captured
-# cookie stays replayable. 31 days matches Flask's own default.
-DEFAULT_MAX_AGE = 31 * 24 * 3600
+# cookie stays replayable.
+#
+# 7 days since v2.1.0 (2026-11-29, home-site#13: Corbett chose 7 days so a lost
+# phone or laptop is cut off within a week, not a month). It was 31, Flask's own
+# default. Flask apps re-sign the cookie on every request, so this is an IDLE
+# limit: 7 days after the last visit to any app, not 7 days after sign-in.
+# It only holds if EVERY app that reads the cookie agrees; the apps that set
+# their own value (home-site, bill-tracker, health, inbox-to-boards) were
+# changed to 7 days in the same rollout.
+DEFAULT_MAX_AGE = 7 * 24 * 3600
 
 
 class GateConfigError(RuntimeError):
